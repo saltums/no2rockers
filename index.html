@@ -599,11 +599,14 @@ body[data-admin] .act-edit-btn{display:inline-flex}
 .pcloud-photo{width:80px;height:80px;object-fit:cover;border-radius:8px;cursor:pointer}
 .act-video-wrap{border-radius:10px;overflow:hidden;aspect-ratio:16/9;margin-bottom:9px}
 .act-video-wrap iframe{width:100%;height:100%;border:0;display:block}
-.vid-songs{list-style:none;margin:0 0 18px;padding:0}
-.vid-songs button{display:flex;width:100%;gap:12px;align-items:baseline;text-align:left;padding:10px 4px;min-height:44px;border:0;border-bottom:1px solid var(--rule);background:none;color:var(--fg);font:inherit;font-size:13.5px;cursor:pointer}
-.vid-songs button:hover,.vid-songs button.on{color:var(--accent)}
-.vid-songs time{flex:0 0 44px;color:var(--fg3);font-size:12px;font-variant-numeric:tabular-nums}
-.vid-songs-note{margin:-10px 0 18px;font-size:11px;color:var(--fg3)}
+.act-set-btn{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:3px 9px;border:1px solid var(--rule);border-radius:20px;background:none;color:var(--fg2);font-size:11px;line-height:1.4;white-space:nowrap;cursor:pointer;transition:.15s}
+.act-set-btn:hover{color:var(--accent);border-color:var(--accent)}
+.act-set-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.set-list{list-style:none;margin:0;padding:0}
+.set-list li{display:flex;gap:14px;align-items:baseline;padding:12px 2px;border-top:1px solid var(--rule);font-size:15px;font-weight:600;line-height:1.5}
+.set-list b{flex:0 0 22px;font-variant-numeric:tabular-nums;color:var(--accent)}
+.set-list small{font-weight:400;font-size:11.5px;color:var(--fg2)}
+.set-note{margin:12px 0 0;font-size:11px;color:var(--fg3)}
 /* VIDEO MODAL */
 .vid-overlay{
   position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:200;
@@ -1047,6 +1050,11 @@ function actVids(a,vol,idx){
   const d=(getStore()[actKey(vol,idx)])||null;
   return [...hardVids,...((d&&d.videos)||[])];
 }
+// 動画ごとの曲を1つのセトリにまとめる(同じ内容の動画は1回だけ)
+function actSongs(a,vol,idx){
+  const l=[...new Map(actVids(a,vol,idx).map(vidSongs).filter(Boolean).map(s=>[s.songs.map(q=>q[1]).join('|'),s])).values()];
+  return l.length?{all:l.every(s=>s.all),songs:l.flatMap(s=>s.songs.map(q=>q[1]))}:null;
+}
 function renderActMedia(a,vol,idx){
   const d=(getStore()[actKey(vol,idx)])||null;
   if(!d)return'';
@@ -1064,6 +1072,8 @@ function renderActRow(a,vol,idx){
   const displayName=stored.name||a.c;
   const vids=actVids(a,vol,idx);
   const vidBtn=vids.length?`<button class="act-vid-btn" data-key="${key}">▶ ${vids.length}本</button>`:'';
+  const set=actSongs(a,vol,idx);
+  const setBtn=set?`<button class="act-set-btn" data-key="${key}" aria-label="セットリスト ${set.songs.length}曲"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5H3M11 12H3M11 19H3M21 16V5"/><circle cx="18" cy="16" r="3"/></svg>${set.songs.length}</button>`:'';
   const editBtn=`<button class="act-edit-btn" data-key="${key}" data-name="${a.c.replace(/"/g,'&quot;')}">投稿 ›</button>`;
   const photoBtn=a.photos?`<button class="act-photos-btn" data-pfid="${a.photos}">📷</button>`:'';
   const photoDiv=a.photos?`<div class="pcloud-photos" data-pfid="${a.photos}"></div>`:'';
@@ -1071,7 +1081,7 @@ function renderActRow(a,vol,idx){
   const origHtml=hasLinks
     ?`<span class="act-orig act-orig-wrap" data-o="${a.o.replace(/"/g,'&quot;')}">(${a.o})</span>`
     :`<span class="act-orig">(${a.o})</span>`;
-  return `<div class="act"><span class="act-copy">${displayName}</span>${origHtml}${vidBtn}${photoBtn}${editBtn}</div>${renderActMedia(a,vol,idx)}${photoDiv}`;
+  return `<div class="act"><span class="act-copy">${displayName}</span>${origHtml}${setBtn}${vidBtn}${photoBtn}${editBtn}</div>${renderActMedia(a,vol,idx)}${photoDiv}`;
 }
 
 function openDrawer(ev,showCmts){
@@ -1145,6 +1155,14 @@ function openDrawer(ev,showCmts){
       const info=_actMap[key];
       if(!info)return;
       openVidModal(info.a,info.vol,info.idx);
+    });
+  });
+
+  drContent.querySelectorAll('.act-set-btn').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      e.stopPropagation();
+      const info=_actMap[btn.dataset.key];
+      if(info)openSetModal(info.a,info.vol,info.idx);
     });
   });
 
@@ -1262,17 +1280,15 @@ function openVidModal(a,vol,idx){
   vidModalOrig.textContent='('+a.o+')';
   vidModalBody.innerHTML=vids.map(v=>{
     const e=ytEmbed(v);
-    if(!e)return'';
-    const s=vidSongs(v);
-    const list=s?`<ul class="vid-songs">${s.songs.map(q=>`<li><button type="button" data-t="${q[0]}"><time>${Math.floor(q[0]/60)}:${String(q[0]%60).padStart(2,'0')}</time><span>${escH(q[1])}</span></button></li>`).join('')}</ul>${s.all?'':'<p class="vid-songs-note">分かっている曲だけ載せています</p>'}`:'';
-    return `<div class="vid-item"><div class="act-video-wrap"><iframe src="${e}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>${list}</div>`;
+    return e?`<div class="act-video-wrap"><iframe src="${e}" allowfullscreen loading="lazy"></iframe></div>`:'';
   }).join('');
-  vidModalBody.querySelectorAll('.vid-songs button').forEach(b=>b.addEventListener('click',()=>{
-    const it=b.closest('.vid-item'),f=it.querySelector('iframe');
-    f.src=f.src.split('?')[0]+'?autoplay=1&playsinline=1&start='+b.dataset.t;
-    vidModalBody.querySelectorAll('.vid-songs button').forEach(x=>x.classList.toggle('on',x===b));
-    it.scrollIntoView({block:'start',behavior:'smooth'});
-  }));
+  vidOverlay.classList.add('on');
+}
+function openSetModal(a,vol,idx){
+  const s=actSongs(a,vol,idx);
+  vidModalName.textContent=a.c;
+  vidModalOrig.textContent='('+a.o+')';
+  vidModalBody.innerHTML=`<ol class="set-list">${s.songs.map((t,i)=>`<li><b>${i+1}</b><span>${escH(t).replace(/（([^（）]*)）$/,' <small>$1</small>')}</span></li>`).join('')}</ol>${s.all?'':'<p class="set-note">曲名が分かっている曲だけ載せています</p>'}`;
   vidOverlay.classList.add('on');
 }
 function closeVidModal(){
