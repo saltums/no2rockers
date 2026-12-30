@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>永遠の二番手ロックフェス</title>
 <meta name="description" content="名古屋のコピーバンドイベント「永遠の二番手ロックフェス」の記録。2012年から2023年までの全19回、出演バンド、映像、セットリスト、元曲。">
-<meta property="og:type" content="website"><meta property="og:title" content="永遠の二番手ロックフェス"><meta property="og:description" content="名古屋で不定期開催の、邦楽ロックのコピバンイベント。全19回の記録。">
+<meta property="og:type" content="website"><meta property="og:title" content="永遠の二番手ロックフェス"><meta property="og:description" content="名古屋開催の邦楽ロックコピバンイベント！全19回の記録。">
 <meta property="og:url" content="https://saltums.github.io/no2rockers/"><meta property="og:image" content="https://saltums.github.io/no2rockers/img/share2.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://saltums.github.io/no2rockers/img/share2.jpg">
 <link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
@@ -106,15 +106,15 @@ dialog{margin:auto;border:0;background:#fff;color:#141210;padding:0;max-width:no
 @media(max-height:480px){#txt>.in:first-child{display:flex;gap:14px;align-items:center}#txt h2{order:0}}
 #cv::after{transition:opacity 1s}.neta-on #cv::after{opacity:.25}
 #go,#top h1,#top p{transition:opacity .8s,transform .3s}.neta-on :is(#go,#top h1,#top p){opacity:0}
-@media(max-aspect-ratio:1/1){#cv .neta{top:24%;height:50%;object-position:12% 50%}}
+@media(max-aspect-ratio:1/1){#cv img{object-position:var(--x,50%) 50%}#cv .neta{top:24%;height:50%;object-position:12% 50%}}
 </style></head><body class="top">
-<div id="cv"><img src="img/o4.jpg" alt="" class="on"><img src="img/o0.jpg" alt=""><img src="img/o1.jpg" alt=""><img src="img/o2.jpg" alt=""><img src="img/o3.jpg" alt="" class="neta"></div>
+<div id="cv"><img src="img/o4.jpg" alt="" class="on"></div>
 <header><button id="logo" aria-label="はじめに戻る"></button><nav aria-label="見かた">
 <button data-v="one" aria-pressed="false" aria-label="年表"><svg viewBox="0 0 24 24"><path d="M5 21v-6M12 21V3M19 21V9"/></svg><span>年表</span></button>
 <button data-v="lives" aria-pressed="false" aria-label="ライブ"><svg viewBox="0 0 24 24"><path d="M3 4h8v7H3zM13 4h8v7h-8zM3 13h8v7H3zM13 13h8v7h-8z"/></svg><span>ライブ</span></button>
 <button data-v="songs" aria-pressed="false" aria-label="元曲"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>元曲</span></button></nav></header>
 <main>
-<section class="v" id="top"><button id="go" aria-label="年表を見る"></button><h1>永遠の二番手ロックフェス</h1><p>名古屋で不定期開催の、<br>邦楽ロックのコピバンイベント！</p>
+<section class="v" id="top"><button id="go" aria-label="年表を見る"></button><h1>永遠の二番手ロックフェス</h1><p>名古屋開催の<br>邦楽ロックコピバンイベント！</p>
 <button class="bt" id="sh"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span role="status">共有</span></button>
 <a class="bt" id="yt" href="https://x.com/no2rockers" target="_blank" rel="noopener">@no2rockers</a></section>
 <section class="v" id="one" hidden><div id="pic"></div><div id="txt" aria-live="polite"></div></section>
@@ -216,9 +216,11 @@ function song(s,bk){const l=LK[s.o+'|'+s.t],q=encodeURIComponent(s.t+' '+s.o),w=
 $$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));$('#logo').onclick=()=>go('top');
 const kuji=Kuji($('#go'),EV.flatMap(e=>e.D.flatMap(d=>d.a.flatMap(a=>a.ls.map(s=>[s.t,s.o,a.c,e.nm,e.ds,s.v,s.at])))),()=>go('one',cur));
 $('#sh').onclick=async()=>{const u=location.origin+location.pathname;try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)return await navigator.share({title:document.title,url:u});await navigator.clipboard.writeText(u);$('#sh span').textContent='リンクをコピーしました';setTimeout(()=>$('#sh span').textContent='共有',1800)}catch(e){}};
+/* トップの写真 [番号,スマホ縦での横位置%]。o4は1枚目に固定、o3はネタ写真 */
+[[0,50],[1,50],[2,50],[3,12],[5,38],[6,82],[7,30],[8,30],[9,33],[10,57],[11,57],[12,14],[13,67],[14,43],[15,76],[16,30],[17,85],[18,79]].filter(([n])=>n!=17||innerWidth>innerHeight).forEach(([n,x])=>{const m=new Image();m.alt='';m.dataset.s=`img/o${n}.jpg`;m.style.setProperty('--x',x+'%');if(n==3)m.className='neta';$('#cv').append(m)});
 const cv=$$('#cv img');let k=0,bag=[];
-const nextCv=()=>{if(!bag.length){bag=cv.map((_,i)=>i).filter(i=>i!=k);for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()};
-setInterval(()=>{if(view!='top'||kuji())return;cv[k].classList.remove('on');k=nextCv();cv[k].classList.add('on');document.body.classList.toggle('neta-on',cv[k].classList.contains('neta'))},4200);
+const nextCv=()=>{if(!bag.length){bag=cv.map((_,i)=>i).filter(i=>i!=k);for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}const nt=bag.findIndex(i=>cv[i].className=='neta'),to=bag.length-2-(Math.random()*6|0);if(nt>=0&&nt<to)bag.splice(to,0,bag.splice(nt,1)[0])}const n=bag.pop();if(!cv[n].src)cv[n].src=cv[n].dataset.s;return n};let nx=nextCv();/* 次の1枚だけ先に読む */
+setInterval(()=>{if(view!='top'||kuji())return;if(!cv[nx].complete||!cv[nx].naturalWidth){if(cv[nx].complete)nx=nextCv();return}cv[k].classList.remove('on');k=nx;cv[k].classList.add('on');nx=nextCv();document.body.classList.toggle('neta-on',cv[k].classList.contains('neta'))},4200);
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(view!='top')go(view)},120)});
 const h=location.hash.slice(1),i=EV.findIndex(e=>'vol'+e.v==h);cur=i>=0?i:0;if(i>=0)go('one',i);else if(h=='lives'||h=='songs')go(h);
 window.__A={EV,AL,act,artist,song,go};

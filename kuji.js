@@ -17,6 +17,13 @@ add('style',{textContent:`
 #go em{position:absolute;left:-30%;right:-30%;top:calc(100% + 2.4vh);text-align:center;font-style:normal;font-weight:900;font-size:20px;opacity:0}
 #go.ready em{opacity:1}
 #go:is(.ready,.shake,.out)~*{opacity:0!important;pointer-events:none;transition:opacity .12s!important}
+#go.peek i{animation:kjs .24s ease-in-out 4}
+#go.peek b{animation:kjp 2.8s cubic-bezier(.3,1,.4,1)}@keyframes kjp{0%,18%{opacity:1;transform:translateY(-48%)}30%,84%{opacity:1;transform:translateY(-27%)}100%{opacity:1;transform:translateY(-50%)}}
+#go~h1,#go~p{position:relative}
+#kh{position:absolute;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 52px);transform:translateX(-50%);height:44px;padding:0 18px;white-space:nowrap;font-weight:700;font-size:14px;display:flex;align-items:center;gap:9px;transition:opacity .4s}
+#kh::before{content:"";width:6px;height:22px;border-radius:1px;background:linear-gradient(#e9c58c 68%,#d8371d 68%);transform:rotate(14deg)}
+.neta-on #kh{opacity:0}
+@media(max-height:480px){#kh{bottom:max(12px,env(safe-area-inset-bottom))}}
 #kj{position:fixed;inset:0;margin:auto;padding:0;border:0;background:none;width:min(390px,calc(100vw - 32px));max-width:none;height:min(720px,calc(100dvh - 32px));max-height:none;overflow:visible;color:#1c1712}
 #kj::backdrop{background:rgba(4,6,40,.7)}
 #kj .in{height:100%;animation:none;background:#fbf7ec;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;padding:clamp(12px,2.4vh,24px) 24px clamp(8px,1.6vh,18px);border:7px double #d8371d;transform-origin:50% 0;font-weight:500}
@@ -33,6 +40,7 @@ add('style',{textContent:`
 @media(max-height:560px){#kj{width:min(720px,calc(100vw - 24px));height:calc(100dvh - 16px)}#kj .in{grid-template:auto auto minmax(0,1fr)/1fr 1.5fr;column-gap:22px;padding:10px 20px}#kj .no{grid-area:1/1}#kj .ln{grid-area:2/1;border:0}#kj .sg{grid-area:1/2/3/3}#kj .ac2{grid-area:3/1/4/3;align-self:end}#kj .go{height:42px}#kj .bt2 button{height:38px}#kj .sv{display:none}}
 @media(prefers-reduced-motion:reduce){#go *,#kj *{animation:none!important;transition:none!important}}`},document.head);
 lg.innerHTML='<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.915"/></svg><b aria-hidden="true">二番</b><i></i><em aria-hidden="true">離すと出ます</em>';
+const kh=add('button',{id:'kh',textContent:'ロゴ長押しで 二番手くじ'},lg.parentNode);
 const kj=add('dialog',{id:'kj'},document.body);kj.setAttribute('aria-label','二番手くじ');
 kj.innerHTML='<div class="in"><div class="no">第<b>二</b>番</div><p class="ln"><strong></strong><span></span></p><div class="sg"><small></small><h2></h2><p class="by"></p></div><div class="ac2"><a class="go" target="_blank" rel="noopener">この演奏を見る</a><div class="sv"><span>元曲を聴く</span></div><div class="bt2"><button class="bk2">閉じる</button><button class="ag">もう一回引く</button></div></div></div>';
 const $=q=>kj.querySelector(q);SV.forEach(s=>add('a',{textContent:s[0],target:'_blank',rel:'noopener'},$('.sv')));
@@ -73,6 +81,9 @@ const up=()=>{clearTimeout(tm);if(busy)return;shake(0);if(ready){ready=false;dra
 lg.addEventListener('pointerdown',e=>{if(e.button)return;try{lg.setPointerCapture(e.pointerId)}catch(_){}down()});
 ['pointerup','pointercancel'].forEach(k=>lg.addEventListener(k,up));lg.addEventListener('contextmenu',e=>e.preventDefault());
 lg.addEventListener('keydown',e=>{if(e.key==' '&&!e.repeat)down()});lg.addEventListener('keyup',e=>{if(e.key==' '){if(ready)e.preventDefault();up()}});
+kh.onclick=()=>draw();
+/* 気づいてもらうため、ときどきロゴが揺れて棒がのぞく */
+const peek=()=>{if(lg.className||kj.open||document.hidden||!document.body.classList.contains('top')||document.body.classList.contains('neta-on'))return;lg.className='peek';setTimeout(()=>{if(lg.className=='peek')lg.className=''},2800)};setTimeout(peek,2200);setInterval(peek,9000);
 lg.onclick=()=>{if(eat||busy){eat=false;return}tap()};
 $('.bk2').onclick=()=>kj.close();$('.ag').onclick=()=>{kj.close();draw()};kj.addEventListener('click',e=>{if(e.target==kj)kj.close()});
 return()=>busy||ready||kj.open||lg.className=='hold'};
