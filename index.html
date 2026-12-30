@@ -104,7 +104,9 @@ dialog{margin:auto;border:0;background:#fff;color:#141210;padding:0;max-width:no
 .pf{height:40px;padding:0 16px;background:#141210;color:#fff;font-weight:700;font-size:14px;align-self:flex-start;flex:none}.pf:hover{background:#444}
 .zn{position:absolute;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));color:#fff}.zn .pg,.zn{display:flex;justify-content:center;align-items:center;gap:14px;font:600 18px/1 var(--n)}.zn button{width:56px;height:48px;font-size:28px;text-align:center}.zn button:disabled{opacity:.25}#zm.m img{padding-bottom:60px}
 @media(max-height:480px){#txt>.in:first-child{display:flex;gap:14px;align-items:center}#txt h2{order:0}}
-#cv .neta{object-position:52% 50%}
+#cv::after{transition:opacity 1s}.neta-on #cv::after{opacity:.25}
+#go,#top h1,#top p{transition:opacity .8s,transform .3s}.neta-on :is(#go,#top h1,#top p){opacity:0}
+@media(max-aspect-ratio:1/1){#cv .neta{top:24%;height:50%;object-position:12% 50%}}
 </style></head><body class="top">
 <div id="cv"><img src="img/o1.jpg" alt="" class="on"><img src="img/o0.jpg" alt=""><img src="img/o4.jpg" alt=""><img src="img/o2.jpg" alt=""><img src="img/o3.jpg" alt="" class="neta"></div>
 <header><button id="logo" aria-label="はじめに戻る"></button><nav aria-label="見かた">
@@ -211,7 +213,7 @@ function song(s,bk){const l=LK[s.o+'|'+s.t],q=encodeURIComponent(s.t+' '+s.o),w=
 /* はじめ */
 $$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));$('#logo').onclick=()=>go('top');$('#go').onclick=()=>go('one',cur);
 $('#sh').onclick=async()=>{const u=location.origin+location.pathname;try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)return await navigator.share({title:document.title,url:u});await navigator.clipboard.writeText(u);$('#sh span').textContent='リンクをコピーしました';setTimeout(()=>$('#sh span').textContent='共有',1800)}catch(e){}};
-let k=0;const cv=$$('#cv img');setInterval(()=>{if(view!='top')return;cv[k].classList.remove('on');k=(k+1)%cv.length;cv[k].classList.add('on')},4200);
+let k=0;const cv=$$('#cv img');setInterval(()=>{if(view!='top')return;cv[k].classList.remove('on');k=(k+1)%cv.length;cv[k].classList.add('on');document.body.classList.toggle('neta-on',cv[k].classList.contains('neta'))},4200);
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(view!='top')go(view)},120)});
 const h=location.hash.slice(1),i=EV.findIndex(e=>'vol'+e.v==h);cur=i>=0?i:0;if(i>=0)go('one',i);else if(h=='lives'||h=='songs')go(h);
 window.__A={EV,AL,act,artist,song,go};
