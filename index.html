@@ -599,6 +599,11 @@ body[data-admin] .act-edit-btn{display:inline-flex}
 .pcloud-photo{width:80px;height:80px;object-fit:cover;border-radius:8px;cursor:pointer}
 .act-video-wrap{border-radius:10px;overflow:hidden;aspect-ratio:16/9;margin-bottom:9px}
 .act-video-wrap iframe{width:100%;height:100%;border:0;display:block}
+.vid-songs{list-style:none;margin:0 0 18px;padding:0}
+.vid-songs button{display:flex;width:100%;gap:12px;align-items:baseline;text-align:left;padding:10px 4px;min-height:44px;border:0;border-bottom:1px solid var(--rule);background:none;color:var(--fg);font:inherit;font-size:13.5px;cursor:pointer}
+.vid-songs button:hover,.vid-songs button.on{color:var(--accent)}
+.vid-songs time{flex:0 0 44px;color:var(--fg3);font-size:12px;font-variant-numeric:tabular-nums}
+.vid-songs-note{margin:-10px 0 18px;font-size:11px;color:var(--fg3)}
 /* VIDEO MODAL */
 .vid-overlay{
   position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:200;
@@ -823,6 +828,8 @@ const IMGS={
 let EVS=[];
 let ARTIST_LINKS={};
 fetch('events.json?t='+Date.now()).then(r=>r.json()).then(function(data){EVS=data;initEvs();}).catch(function(e){console.error('events.json load error:',e);});
+let SONGS={};
+fetch('songs.json?t='+Date.now()).then(r=>r.json()).then(d=>{SONGS=d;}).catch(()=>{});
 fetch('artist_links.json?t='+Date.now()).then(r=>r.json()).then(d=>{ARTIST_LINKS=d;}).catch(()=>{});
 
 // SHARE HELPERS
@@ -1033,6 +1040,8 @@ function ytEmbed(url){
   const m=url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]+)/);
   return m?'https://www.youtube.com/embed/'+m[1]:null;
 }
+const escH=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const vidSongs=url=>{const e=ytEmbed(url);return (e&&SONGS[e.split('/').pop()])||null;};
 function actVids(a,vol,idx){
   const hardVids=(a&&a.vids)||[];
   const d=(getStore()[actKey(vol,idx)])||null;
@@ -1253,8 +1262,17 @@ function openVidModal(a,vol,idx){
   vidModalOrig.textContent='('+a.o+')';
   vidModalBody.innerHTML=vids.map(v=>{
     const e=ytEmbed(v);
-    return e?`<div class="act-video-wrap"><iframe src="${e}" allowfullscreen loading="lazy"></iframe></div>`:'';
+    if(!e)return'';
+    const s=vidSongs(v);
+    const list=s?`<ul class="vid-songs">${s.songs.map(q=>`<li><button type="button" data-t="${q[0]}"><time>${Math.floor(q[0]/60)}:${String(q[0]%60).padStart(2,'0')}</time><span>${escH(q[1])}</span></button></li>`).join('')}</ul>${s.all?'':'<p class="vid-songs-note">分かっている曲だけ載せています</p>'}`:'';
+    return `<div class="vid-item"><div class="act-video-wrap"><iframe src="${e}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>${list}</div>`;
   }).join('');
+  vidModalBody.querySelectorAll('.vid-songs button').forEach(b=>b.addEventListener('click',()=>{
+    const it=b.closest('.vid-item'),f=it.querySelector('iframe');
+    f.src=f.src.split('?')[0]+'?autoplay=1&playsinline=1&start='+b.dataset.t;
+    vidModalBody.querySelectorAll('.vid-songs button').forEach(x=>x.classList.toggle('on',x===b));
+    it.scrollIntoView({block:'start',behavior:'smooth'});
+  }));
   vidOverlay.classList.add('on');
 }
 function closeVidModal(){
