@@ -213,7 +213,9 @@ function song(s,bk){const l=LK[s.o+'|'+s.t],q=encodeURIComponent(s.t+' '+s.o),w=
 /* はじめ */
 $$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));$('#logo').onclick=()=>go('top');$('#go').onclick=()=>go('one',cur);
 $('#sh').onclick=async()=>{const u=location.origin+location.pathname;try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)return await navigator.share({title:document.title,url:u});await navigator.clipboard.writeText(u);$('#sh span').textContent='リンクをコピーしました';setTimeout(()=>$('#sh span').textContent='共有',1800)}catch(e){}};
-let k=0;const cv=$$('#cv img');setInterval(()=>{if(view!='top')return;cv[k].classList.remove('on');k=(k+1)%cv.length;cv[k].classList.add('on');document.body.classList.toggle('neta-on',cv[k].classList.contains('neta'))},4200);
+const cv=$$('#cv img');let k=0,bag=[];
+const nextCv=()=>{if(!bag.length){bag=cv.map((_,i)=>i).filter(i=>i!=k);for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()};
+setInterval(()=>{if(view!='top')return;cv[k].classList.remove('on');k=nextCv();cv[k].classList.add('on');document.body.classList.toggle('neta-on',cv[k].classList.contains('neta'))},4200);
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(view!='top')go(view)},120)});
 const h=location.hash.slice(1),i=EV.findIndex(e=>'vol'+e.v==h);cur=i>=0?i:0;if(i>=0)go('one',i);else if(h=='lives'||h=='songs')go(h);
 window.__A={EV,AL,act,artist,song,go};
