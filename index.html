@@ -123,6 +123,7 @@ dialog{margin:auto;border:0;background:#fff;color:#141210;padding:0;max-width:no
 </main>
 <footer id="ft" hidden><div id="ax"></div><div class="ar"><button id="pv" aria-label="前へ">←</button><button id="nx" aria-label="次へ">→</button></div></footer>
 <dialog id="sl"></dialog><dialog id="zm" aria-label="フライヤー"><img alt=""></dialog>
+<script src="kuji.js"></script>
 <script>
 (async()=>{
 const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)];
@@ -134,12 +135,13 @@ const AN=o=>({'ハンブレッターズ':'ハンブレッダーズ','a flood of 
 const vid=u=>(u.match(/[\w-]{11}(?=$|[&?])/)||[])[0];
 const PL='<svg class="f" viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg>',NT='<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',HT='<svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.6A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg>';
 /* データ */
+const MD=['GkmsBxwxYRs','-YpqAalNnWU','HZSFW6WAb5U'];/* メドレー（曲ごとの時刻なし） */
 const EV=E0.map(e=>{
   const m=e.ds.match(/(\d+)\.(\d+)\.(\d+)(?:\+(\d+))?/),t=new Date(+m[1],m[2]-1,+m[3]);
   const days=e.days?e.days.map((d,i)=>({l:d.label||'DAY'+(i+1),a:d.acts})):[{l:'',a:e.acts||[]}];
   let n=0;const D=days.map(d=>({l:d.l,a:d.a.map(a=>{
     const vs=[...new Set((a.vids||[]).map(vid).filter(Boolean))],seen=new Set(),ls=[];let all=true;
-    vs.forEach(v=>{const s=SO[v];if(!s){return}if(!s.all)all=false;const k=s.songs.map(x=>x[1]).join('|');if(seen.has(k))return;seen.add(k);s.songs.forEach(x=>{const q=x[1].match(/^(.*)（([^（）]*)）$/);ls.push(q?{t:q[1],o:AN(q[2])}:{t:x[1],o:AN(a.o)})})});
+    vs.forEach(v=>{const s=SO[v];if(!s){return}if(!s.all)all=false;const k=s.songs.map(x=>x[1]).join('|');if(seen.has(k))return;seen.add(k);s.songs.forEach(x=>{const q=x[1].match(/^(.*)（([^（）]*)）$/);ls.push({...(q?{t:q[1],o:AN(q[2])}:{t:x[1],o:AN(a.o)}),v,at:MD.includes(v)?0:x[0]})})});
     return{c:a.c,o:AN(a.o),pf:a.photos,vs,ls,all,i:n++}})}));
   return{v:e.vol,im:e.vol<3&&e.flyer?`https://api.pcloud.com/getpubthumb?code=kZLRP7JZe4OHRHQKM6hCVF5PVfkDO0yrJqy7&fileid=${e.flyer}&size=640x960`:`img/v${e.vol}.jpg`,nm:e.name||'Vol.'+e.vol,t,m:+m[1],ds:m[1]+'.'+m[2]+'.'+m[3]+(m[4]?'/'+m[4]:''),wk:WK[t.getDay()],p:e.venue,op:e.open,tk:e.ticket,nt:e.note,cm:e.cmts||[],sq:e.sq,D}}).sort((a,b)=>a.t-b.t);
 const AR=new Map();EV.forEach((e,ei)=>e.D.forEach(d=>d.a.forEach(a=>a.ls.forEach(s=>{if(!AR.has(s.o))AR.set(s.o,new Map());const m=AR.get(s.o);if(!m.has(s.t))m.set(s.t,[]);const l=m.get(s.t);if(!l.some(x=>x.e==ei&&x.a==a))l.push({e:ei,a})}))));
@@ -211,11 +213,12 @@ function song(s,bk){const l=LK[s.o+'|'+s.t],q=encodeURIComponent(s.t+' '+s.o),w=
   open(hd(esc(s.t),esc(s.o))+`<div class="bd"><div class="lk"><p>元曲を聴く</p>${SV.map(([n,f])=>`<a href="${esc(f(q,l))}" target="_blank" rel="noopener">${n}<svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a>`).join('')}<p>演奏：${w.slice(0,6).map((x,i)=>`<button data-i="${i}">${esc(EV[x.e].nm)} ${esc(x.a.c)}</button>`).join('　')}</p><p><button class="bk">← 戻る</button></p></div></div>`,1,()=>{
     $$('.lk [data-i]',sl).forEach(b=>b.onclick=()=>{const x=w[b.dataset.i];act(x.e,x.a)});$('.bk',sl).onclick=bk;sl.classList.add('c')})}
 /* はじめ */
-$$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));$('#logo').onclick=()=>go('top');$('#go').onclick=()=>go('one',cur);
+$$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));$('#logo').onclick=()=>go('top');
+const kuji=Kuji($('#go'),EV.flatMap(e=>e.D.flatMap(d=>d.a.flatMap(a=>a.ls.map(s=>[s.t,s.o,a.c,e.nm,e.ds,s.v,s.at])))),()=>go('one',cur));
 $('#sh').onclick=async()=>{const u=location.origin+location.pathname;try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)return await navigator.share({title:document.title,url:u});await navigator.clipboard.writeText(u);$('#sh span').textContent='リンクをコピーしました';setTimeout(()=>$('#sh span').textContent='共有',1800)}catch(e){}};
 const cv=$$('#cv img');let k=0,bag=[];
 const nextCv=()=>{if(!bag.length){bag=cv.map((_,i)=>i).filter(i=>i!=k);for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()};
-setInterval(()=>{if(view!='top')return;cv[k].classList.remove('on');k=nextCv();cv[k].classList.add('on');document.body.classList.toggle('neta-on',cv[k].classList.contains('neta'))},4200);
+setInterval(()=>{if(view!='top'||kuji())return;cv[k].classList.remove('on');k=nextCv();cv[k].classList.add('on');document.body.classList.toggle('neta-on',cv[k].classList.contains('neta'))},4200);
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(view!='top')go(view)},120)});
 const h=location.hash.slice(1),i=EV.findIndex(e=>'vol'+e.v==h);cur=i>=0?i:0;if(i>=0)go('one',i);else if(h=='lives'||h=='songs')go(h);
 window.__A={EV,AL,act,artist,song,go};
