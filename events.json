@@ -356,6 +356,7 @@
             "c": "ふっかつの「F」",
             "o": "sumika",
             "vids": [
+              "https://www.youtube.com/watch?v=Ft4iXxCXJDo",
               "https://www.youtube.com/watch?v=EJRn1LSj_cE",
               "https://www.youtube.com/watch?v=Y9zn7gqC91E",
               "https://www.youtube.com/watch?v=PXrqUdh8s7c",
@@ -365,15 +366,24 @@
           },
           {
             "c": "インドでらインド",
-            "o": "indigo la End"
+            "o": "indigo la End",
+            "vids": [
+              "https://www.youtube.com/watch?v=mOzx3zKIX5M"
+            ]
           },
           {
             "c": "The SALADAVERS",
-            "o": "The SALOVERS"
+            "o": "The SALOVERS",
+            "vids": [
+              "https://www.youtube.com/watch?v=Vd3a3wvSOf0"
+            ]
           },
           {
             "c": "檸檬をかじる彼女",
-            "o": "Base Ball Bear"
+            "o": "Base Ball Bear",
+            "vids": [
+              "https://www.youtube.com/watch?v=mISUcSa7voM"
+            ]
           },
           {
             "c": "安全地帯",
@@ -386,6 +396,7 @@
             "c": "1000-FEET",
             "o": "10-FEET",
             "vids": [
+              "https://www.youtube.com/watch?v=nJLQiQuA2L8",
               "https://www.youtube.com/watch?v=46xCmFz97kU",
               "https://www.youtube.com/watch?v=wrMr92Z4J8Y",
               "https://www.youtube.com/watch?v=iDElu0YNG6Y",
@@ -1005,7 +1016,13 @@
     "acts": [
       {
         "c": "Acoustic Time",
-        "o": "—"
+        "o": "—",
+        "vids": [
+          "https://www.youtube.com/watch?v=hSEg0LICtVs",
+          "https://www.youtube.com/watch?v=eaE7TiOCII8",
+          "https://www.youtube.com/watch?v=g8UpqxmbZr0",
+          "https://www.youtube.com/watch?v=IzwKpufh4d8"
+        ]
       },
       {
         "c": "尾崎倦怠感",
